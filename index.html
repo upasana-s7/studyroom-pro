@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyRoom Pro - Clean Focus Workspace</title>
+  <!-- Google Font: Patrick Hand for Crisp Chalkboard Handwriting -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       1. THEME & GLOBAL SETUP
+       ========================================================================== */
+    :root {
+      --bg-sky: linear-gradient(to bottom, #fde68a 0%, #f97316 60%, #ea580c 100%);
+      --wall-color: #2b1d28;
+      --floor-color: #1a0f19;
+      --panel-bg: rgba(22, 16, 33, 0.92);
+      --accent-color: #10b981;
+    }
+
+    body.theme-day {
+      --bg-sky: linear-gradient(to bottom, #bae6fd 0%, #38bdf8 100%);
+      --wall-color: #475569;
+      --floor-color: #1e293b;
+      --panel-bg: rgba(15, 23, 42, 0.92);
+    }
+
+    body.theme-sunset {
+      --bg-sky: linear-gradient(to bottom, #fde68a 0%, #f97316 60%, #ea580c 100%);
+      --wall-color: #2b1d28;
+      --floor-color: #1a0f19;
+      --panel-bg: rgba(22, 16, 33, 0.92);
+    }
+
+    body.theme-night {
+      --bg-sky: linear-gradient(to bottom, #0f172a 0%, #1e1b4b 100%);
+      --wall-color: #161222;
+      --floor-color: #0b0812;
+      --panel-bg: rgba(10, 8, 20, 0.95);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--floor-color);
+      color: #ffffff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.5s ease;
+    }
+
+    /* Lightning Effect for Night Mode */
+    body.theme-night.lightning-flash {
+      animation: flash 0.2s ease-in-out;
+    }
+    @keyframes flash {
+      0%, 100% { background-color: var(--floor-color); }
+      50% { background-color: #38bdf8; }
+    }
+
+    /* ==========================================================================
+       2. TOP PRODUCTIVITY DASHBOARD
+       ========================================================================== */
+    .top-dashboard {
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    .dash-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .app-title {
+      font-weight: bold; font-size: 1.2rem; letter-spacing: 0.5px;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .widget-box {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 6px 16px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.95rem;
+    }
+
+    .btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: white; border: none; padding: 8px 16px;
+      border-radius: 16px; cursor: pointer; font-size: 0.9rem;
+      transition: all 0.2s ease;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.25); }
+
+    /* ==========================================================================
+       3. CLASSROOM VIEW & BALANCED FIT
+       ========================================================================== */
+    .classroom-container {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      align-items: center;
+      background: linear-gradient(to bottom, var(--wall-color) 0%, var(--wall-color) 52%, var(--floor-color) 52%);
+      padding: 15px 20px 40px 20px;
+      overflow-x: hidden;
+    }
+
+    .quote-banner {
+      background: rgba(0,0,0,0.45);
+      backdrop-filter: blur(6px);
+      padding: 6px 24px;
+      border-radius: 24px;
+      font-style: italic;
+      font-size: 0.95rem;
+      color: #fef08a;
+      z-index: 10;
+      border: 1px solid rgba(255,255,255,0.08);
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .wall-section {
+      position: relative;
+      width: 100%; max-width: 1350px; height: 230px;
+      display: flex; justify-content: center; align-items: center;
+    }
+
+    /* Window Framing with Rain Animation Overlay */
+    .windows-frame {
+      width: 540px; height: 200px;
+      display: flex; justify-content: space-between; z-index: 2;
+    }
+
+    .window {
+      width: 210px; height: 100%;
+      border: 7px solid #3e2723; border-radius: 8px;
+      position: relative; overflow: hidden;
+      box-shadow: inset 0 0 14px rgba(0,0,0,0.5), 0 8px 18px rgba(0,0,0,0.3);
+      background: var(--bg-sky);
+    }
+
+    .window-panes {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+      gap: 4px; padding: 4px; z-index: 4; pointer-events: none;
+    }
+    .pane { border: 2px solid rgba(62, 39, 35, 0.6); }
+
+    .cloud-track { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; }
+    .real-cloud { position: absolute; background: rgba(255, 255, 255, 0.85); border-radius: 50px; filter: blur(2px); }
+    .real-cloud::before, .real-cloud::after { content: ''; position: absolute; background: rgba(255, 255, 255, 0.85); border-radius: 50%; }
+    .cloud-1 { width: 90px; height: 28px; top: 20%; left: -110px; animation: floatCloudSlow 22s linear infinite; }
+    .cloud-1::before { width: 38px; height: 38px; top: -16px; left: 14px; }
+    .cloud-1::after { width: 28px; height: 28px; top: -12px; right: 14px; }
+
+    @keyframes floatCloudSlow { from { transform: translateX(0); } to { transform: translateX(360px); } }
+
+    /* Window Raindrops Container */
+    .window-rain {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      z-index: 3; pointer-events: none; opacity: 0; transition: opacity 0.5s ease;
+    }
+    .window-rain.active { opacity: 1; }
+    .rain-drop {
+      position: absolute; background: rgba(255, 255, 255, 0.6);
+      width: 2px; height: 14px; border-radius: 2px;
+      animation: rainFall 0.6s linear infinite;
+    }
+    @keyframes rainFall {
+      from { transform: translateY(-20px); }
+      to { transform: translateY(210px); }
+    }
+
+    /* Live Digital Clock */
+    .wall-clock {
+      position: absolute; width: 110px; height: 40px; background: #1e293b;
+      border: 4px solid #475569; border-radius: 10px; z-index: 3;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.5); display: flex;
+      align-items: center; justify-content: center; color: #38bdf8;
+      font-family: monospace; font-size: 1.1rem; font-weight: bold;
+    }
+
+    /* Boards with Patrick Hand Chalk Font */
+    .side-board {
+      position: absolute; width: 240px; height: 210px;
+      background: #112c20; border: 7px solid #4a2e1b; border-radius: 6px;
+      padding: 10px 14px; 
+      font-family: 'Patrick Hand', cursive, sans-serif; 
+      font-size: 1.15rem;
+      letter-spacing: 0.5px;
+      color: #bbf7d0; box-shadow: 0 8px 16px rgba(0,0,0,0.4); z-index: 2;
+      line-height: 1.35; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .side-board.left { left: 20px; }
+    .side-board.right { right: 20px; }
+
+    .board-title {
+      text-align: center; font-weight: 700; color: #fef08a;
+      border-bottom: 1px dashed rgba(163, 230, 190, 0.4);
+      padding-bottom: 2px; margin-bottom: 4px; text-transform: uppercase;
+      font-size: 1.2rem; flex-shrink: 0; letter-spacing: 1px;
+    }
+
+    .board-task-list { list-style: none; overflow-y: auto; flex: 1; margin: 0; padding: 0; }
+    .board-task-item { margin-bottom: 4px; word-break: break-word; }
+    .board-task-item.completed { text-decoration: line-through; opacity: 0.5; }
+
+    /* Bookshelf & Dedicated Plant Shelf */
+    .bookshelf {
+      position: absolute; right: 260px; top: 80px; width: 180px; height: 10px;
+      background: #5c3a21; border-radius: 3px; box-shadow: 0 6px 12px rgba(0,0,0,0.4);
+      z-index: 3; display: flex; align-items: flex-end; justify-content: flex-start; gap: 4px; padding: 0 8px 10px 8px;
+    }
+    .book { width: 11px; height: 30px; border-radius: 2px 2px 0 0; }
+
+    .plant-shelf {
+      position: absolute; right: 375px; top: 160px; width: 65px; height: 8px;
+      background: #5c3a21; border-radius: 3px; box-shadow: 0 5px 10px rgba(0,0,0,0.4);
+      z-index: 3; display: flex; align-items: flex-end; justify-content: center;
+    }
+
+    .potted-plant-shelf {
+      font-size: 1.8rem; cursor: pointer; transition: transform 0.2s;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4)); margin-bottom: 6px;
+    }
+    .potted-plant-shelf:hover { transform: scale(1.15); }
+
+    /* ==========================================================================
+       4. LOWER SEATING SECTION WITH DESK PROPS & STEAM ANIMATION
+       ========================================================================== */
+    .desks-grid {
+      position: relative; z-index: 10; margin-top: 15px;
+      display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr);
+      column-gap: 45px; row-gap: 45px;
+      width: 96%; max-width: 1400px;
+    }
+
+    .desk-slot {
+      position: relative; display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-end; cursor: pointer;
+    }
+
+    .character {
+      position: relative; display: flex; flex-direction: column;
+      align-items: center; margin-bottom: -14px; z-index: 2;
+    }
+
+    .character-head {
+      width: 52px; height: 52px; border-radius: 50%;
+      animation: subtleSway 4s ease-in-out infinite;
+      position: relative;
+    }
+
+    .headphones {
+      display: none; position: absolute; top: -3px; width: 60px; height: 28px;
+      border: 5px solid #38bdf8; border-bottom: none; border-radius: 30px 30px 0 0;
+    }
+    .desk-slot.my-seat .headphones { display: block; }
+    
+    /* Interactive Badge for User Seat */
+    .user-name-tag {
+      position: absolute; top: -30px; background: #10b981;
+      color: white; font-size: 0.75rem; font-weight: bold; padding: 3px 10px; border-radius: 12px;
+      cursor: pointer; transition: transform 0.2s, background 0.2s;
+      display: flex; align-items: center; gap: 4px; z-index: 5;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+    .user-name-tag:hover {
+      transform: scale(1.1);
+      background: #059669;
+    }
+
+    .character-body { width: 68px; height: 36px; border-radius: 16px 16px 0 0; margin-top: -8px; }
+
+    .desk-surface {
+      width: 100%; height: 26px; background: #78350f;
+      border-bottom: 5px solid #451a03; border-radius: 6px;
+      box-shadow: 0 12px 20px rgba(0,0,0,0.5); position: relative;
+      z-index: 3; display: flex; justify-content: center; align-items: center;
+    }
+
+    .desk-legs {
+      position: absolute; bottom: -40px; width: 85%; height: 40px;
+      display: flex; justify-content: space-between; z-index: 2;
+    }
+    .leg { width: 12px; height: 100%; background: #451a03; }
+
+    .laptop { width: 48px; height: 28px; background: #cbd5e1; border-radius: 4px 4px 0 0; position: absolute; top: -26px; }
+    .typing-hands { position: absolute; top: -5px; display: flex; gap: 16px; animation: typingHands 0.3s ease-in-out infinite; }
+    .pen-hand { position: absolute; width: 8px; height: 8px; background: #fbcfe8; border-radius: 50%; top: -12px; left: 60%; animation: writingArm 0.8s ease-in-out infinite; }
+    .notebook { width: 36px; height: 8px; background: #3b82f6; border-radius: 3px; position: absolute; top: -7px; left: 35%; }
+
+    /* Multi-Beverage System with Exclusive Steam for Chai */
+    .beverage-container {
+      position: absolute; top: -14px; left: 12px; font-size: 0.95rem; cursor: pointer;
+      transition: transform 0.2s; z-index: 4; display: flex; flex-direction: column; align-items: center;
+    }
+    .beverage-container:hover { transform: scale(1.2); }
+
+    .steam-container {
+      display: none; position: absolute; top: -10px; gap: 3px; pointer-events: none;
+    }
+    .beverage-container.is-chai .steam-container {
+      display: flex;
+    }
+
+    .steam-particle {
+      width: 2px; height: 8px; background: rgba(255, 255, 255, 0.6);
+      border-radius: 2px; filter: blur(1px);
+      animation: steamRise 1.2s infinite ease-out;
+    }
+    .steam-particle:nth-child(2) { animation-delay: 0.4s; }
+    .steam-particle:nth-child(3) { animation-delay: 0.8s; }
+
+    @keyframes steamRise {
+      0% { transform: translateY(0) scaleX(1); opacity: 0.7; }
+      50% { transform: translateY(-6px) scaleX(1.8); opacity: 0.4; }
+      100% { transform: translateY(-12px) scaleX(2.5); opacity: 0; }
+    }
+
+    /* Books Stacked on Desks */
+    .desk-books-stack {
+      position: absolute; top: -14px; right: 40px; display: flex; flex-direction: column; align-items: center; z-index: 4;
+    }
+    .desk-book { height: 4px; border-radius: 2px; }
+
+    .desk-lamp { position: absolute; top: -30px; right: 12px; width: 18px; height: 30px; z-index: 4; }
+    .lamp-base { position: absolute; bottom: 0; width: 18px; height: 5px; background: #f59e0b; border-radius: 3px; }
+    .lamp-stem { position: absolute; bottom: 5px; right: 7px; width: 4px; height: 20px; background: #f59e0b; }
+    .lamp-shade { position: absolute; top: 0; right: 2px; width: 16px; height: 10px; background: #d97706; border-radius: 5px 5px 2px 2px; }
+    
+    /* Soft Radial Ambient Glow */
+    .lamp-glow {
+      position: absolute;
+      top: -25px;
+      left: -25px;
+      width: 70px;
+      height: 70px;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.65) 0%, rgba(245, 158, 11, 0.3) 40%, rgba(0, 0, 0, 0) 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(6px);
+      opacity: 1;
+      transition: opacity 0.3s ease;
+    }
+    .desk-lamp.inactive .lamp-glow { opacity: 0; }
+
+    /* Floating Bubble Pop Effect */
+    .pop-bubble {
+      position: absolute; font-size: 0.85rem; font-weight: bold; color: #f43f5e;
+      animation: floatUpFade 1s forwards ease-out; pointer-events: none; z-index: 20;
+    }
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-30px); }
+    }
+
+    /* Floating Panels */
+    .floating-panel {
+      position: fixed; top: 70px; right: 25px; width: 330px;
+      background: var(--panel-bg); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.1); border-radius: 14px;
+      padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); z-index: 90; display: none;
+    }
+    .floating-panel.active { display: block; }
+
+    .sound-row { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; font-size: 0.9rem; }
+    .sound-row input[type="range"] { width: 120px; accent-color: var(--accent-color); }
+
+    .todo-input-group { display: flex; gap: 8px; margin-top: 12px; }
+    .todo-input-group input {
+      flex: 1; padding: 8px 12px; border-radius: 8px; border: none;
+      background: rgba(255,255,255,0.1); color: white; outline: none; font-size: 0.85rem;
+    }
+    .todo-list { list-style: none; margin-top: 12px; display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
+    .todo-item {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(255,255,255,0.06); padding: 8px 12px; border-radius: 8px; font-size: 0.85rem;
+    }
+    .todo-item.done { text-decoration: line-through; opacity: 0.5; }
+
+    /* ==========================================================================
+       5. RESPONSIVE MEDIA QUERIES
+       ========================================================================== */
+    @media (max-width: 1024px) {
+      .side-board { display: none; }
+      .bookshelf, .plant-shelf { display: none; }
+      .desks-grid { grid-template-columns: repeat(2, 1fr); row-gap: 50px; }
+      .windows-frame { width: 320px; }
+      .window { width: 150px; }
+    }
+
+    @media (max-width: 600px) {
+      .top-dashboard { justify-content: center; text-align: center; }
+      .desks-grid { grid-template-columns: 1fr; }
+      .floating-panel { width: 90%; right: 5%; left: 5%; }
+    }
+
+    @keyframes typingHands { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    @keyframes writingArm { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
+    @keyframes subtleSway { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(1.5deg); } }
+  </style>
+</head>
+<body class="theme-sunset">
+
+  <!-- Top Dashboard -->
+  <div class="top-dashboard">
+    <div class="dash-group">
+      <div class="app-title">👓 StudyRoom Pro</div>
+      <div class="widget-box">
+        <span style="font-family: monospace; font-size: 1.15rem; font-weight: bold;" id="timerDisplay">25:00</span>
+        <button class="btn" id="timerBtn" onclick="toggleTimer()">▶ Start Focus</button>
+        <button class="btn" onclick="togglePomodoroMode()" title="Switch 25m / 50m block">⚙️ <span id="pomoModeText">25/5</span></button>
+      </div>
+    </div>
+
+    <div class="dash-group">
+      <button class="btn" onclick="togglePanel('soundPanel')">🎛️ Ambiance Mixer</button>
+      <button class="btn" onclick="togglePanel('taskPanel')">📋 Tasks (<span id="taskCount">0</span>)</button>
+
+      <div class="widget-box" style="color: #fef08a;">
+        ⏳ Total Studied: <span id="totalHoursDisplay">0m</span>
+      </div>
+
+      <div class="dash-group">
+        <button class="btn" onclick="setTheme('day')">☀️ Day</button>
+        <button class="btn" onclick="setTheme('sunset')">🌅 Sunset</button>
+        <button class="btn" onclick="setTheme('night')">🌙 Night</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Classroom View -->
+  <div class="classroom-container">
+    <div class="quote-banner">
+      ✨ "Focus is a muscle. The more you practice, the stronger it gets."
+    </div>
+
+    <div class="wall-section">
+      <!-- Schedule Chalkboard -->
+      <div class="side-board left">
+        <div class="board-title">📌 SCHEDULE</div>
+        <ul class="board-task-list" id="boardTaskList"></ul>
+      </div>
+
+      <!-- Windows with Rain & Drifting Clouds -->
+      <div class="windows-frame">
+        <div class="window">
+          <div class="window-rain" id="rainLayer1"></div>
+          <div class="cloud-track"><div class="real-cloud cloud-1"></div></div>
+          <div class="window-panes"><div class="pane"></div><div class="pane"></div><div class="pane"></div><div class="pane"></div></div>
+        </div>
+        <div class="window">
+          <div class="window-rain" id="rainLayer2"></div>
+          <div class="cloud-track"><div class="real-cloud cloud-1" style="animation-delay: -10s;"></div></div>
+          <div class="window-panes"><div class="pane"></div><div class="pane"></div><div class="pane"></div><div class="pane"></div></div>
+        </div>
+      </div>
+
+      <!-- Live Wall Clock -->
+      <div class="wall-clock" id="liveWallClock">00:00:00</div>
+
+      <!-- Main Bookshelf -->
+      <div class="bookshelf">
+        <div class="book" style="background: #ef4444; height: 32px;"></div>
+        <div class="book" style="background: #3b82f6; height: 28px;"></div>
+        <div class="book" style="background: #10b981; height: 34px;"></div>
+        <div class="book" style="background: #f59e0b; height: 26px;"></div>
+        <div class="book" style="background: #8b5cf6; height: 31px;"></div>
+        <div class="book" style="background: #ec4899; height: 27px;"></div>
+        <div class="book" style="background: #06b6d4; height: 33px;"></div>
+        <div class="book" style="background: #f43f5e; height: 29px;"></div>
+      </div>
+
+      <!-- Dedicated Plant Shelf Under the Main Shelf -->
+      <div class="plant-shelf">
+        <div class="potted-plant-shelf" id="plantProp" onclick="interactPlant(event)" title="Click to bloom!">🪴</div>
+      </div>
+
+      <!-- Practical Analytics Board -->
+      <div class="side-board right">
+        <div class="board-title">📊 STUDY ANALYTICS</div>
+        🎯 Daily Target: <b style="color: #fff;">2 Hours</b><br/>
+        📈 Progress: <span id="targetPercentText" style="color: #fef08a;">0%</span>
+        <div style="width: 100%; height: 6px; background: rgba(255,255,255,0.2); border-radius: 4px; margin: 2px 0 4px 0; overflow: hidden;">
+          <div id="targetBarFill" style="width: 0%; height: 100%; background: #10b981; transition: width 0.3s;"></div>
+        </div>
+        🍅 Completed Sessions: <span id="pomoCountDisplay" style="color: #fef08a;">0</span><br/>
+        ⚡ Focus Efficiency: <span id="focusRatioDisplay" style="color: #fef08a;">100%</span><br/>
+        🧠 Status: <span id="mindsetStatus" style="color: #6ee7b7;">Deep Focus</span><br/>
+        🌤️ Weather: Mysuru 22°C 🌧️
+      </div>
+    </div>
+
+    <!-- 8 Seating Stations -->
+    <div class="desks-grid" id="desksContainer"></div>
+  </div>
+
+  <!-- Sound Mixer Panel -->
+  <div class="floating-panel" id="soundPanel">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <h4 style="font-size: 1rem;">🎧 Ambient Sound Mixer</h4>
+      <span style="cursor: pointer;" onclick="togglePanel('soundPanel')">✕</span>
+    </div>
+    <div class="sound-row">
+      <span>🌧️ Gentle Rain</span>
+      <input type="range" id="rainVol" min="0" max="1" step="0.05" value="0" oninput="updateVolume('rain', this.value)">
+    </div>
+    <div class="sound-row">
+      <span>🔥 Fireplace Crackle</span>
+      <input type="range" id="fireVol" min="0" max="1" step="0.05" value="0" oninput="updateVolume('fire', this.value)">
+    </div>
+    <div class="sound-row">
+      <span>☕ Cozy Cafe Chatter</span>
+      <input type="range" id="cafeVol" min="0" max="1" step="0.05" value="0" oninput="updateVolume('cafe', this.value)">
+    </div>
+  </div>
+
+  <!-- Task Checklist Panel -->
+  <div class="floating-panel" id="taskPanel">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <h4 style="font-size: 1rem;">My Targets For Today</h4>
+      <span style="cursor: pointer;" onclick="togglePanel('taskPanel')">✕</span>
+    </div>
+    <div class="todo-input-group">
+      <input type="text" id="todoInput" placeholder="Add schedule task..." onkeypress="handleKeyPress(event)" />
+      <button class="btn" onclick="addTodo()">Add</button>
+    </div>
+    <ul class="todo-list" id="todoList"></ul>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. LIVE CLOCK & LIGHTNING
+       ========================================================================== */
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('liveWallClock').innerText = 
+        `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    setInterval(() => {
+      if (document.body.classList.contains('theme-night') && Math.random() < 0.25) {
+        document.body.classList.add('lightning-flash');
+        setTimeout(() => document.body.classList.remove('lightning-flash'), 200);
+      }
+    }, 12000);
+
+    /* ==========================================================================
+       2. WINDOW RAIN DROPS GENERATOR
+       ========================================================================== */
+    function initRain() {
+      ['rainLayer1', 'rainLayer2'].forEach(id => {
+        const layer = document.getElementById(id);
+        layer.innerHTML = '';
+        for (let i = 0; i < 15; i++) {
+          const drop = document.createElement('div');
+          drop.className = 'rain-drop';
+          drop.style.left = `${Math.random() * 100}%`;
+          drop.style.animationDelay = `${Math.random() * 0.6}s`;
+          drop.style.animationDuration = `${0.4 + Math.random() * 0.3}s`;
+          layer.appendChild(drop);
+        }
+      });
+    }
+    initRain();
+
+    /* ==========================================================================
+       3. SEATING STATIONS & PERSISTENT PROPS
+       ========================================================================== */
+    const characters = [
+      { head: '#f59e0b', body: '#3b82f6', act: 'typing' },
+      { head: '#ec4899', body: '#10b981', act: 'writing' },
+      { head: '#8b5cf6', body: '#ef4444', act: 'typing' },
+      { head: '#06b6d4', body: '#f59e0b', act: 'writing' },
+      { head: '#10b981', body: '#8b5cf6', act: 'writing' },
+      { head: '#f43f5e', body: '#6366f1', act: 'typing' },
+      { head: '#a855f7', body: '#14b8a6', act: 'writing' },
+      { head: '#eab308', body: '#ec4899', act: 'typing' }
+    ];
+
+    const beverages = [
+      { icon: '🍵', name: 'Chai', isChai: true },
+      { icon: '☕', name: 'Coffee', isChai: false },
+      { icon: '🥛', name: 'Water', isChai: false },
+      { icon: '🧃', name: 'Juice', isChai: false }
+    ];
+
+    // Load saved beverage state, user name, or initialize
+    let deskBeverages = JSON.parse(localStorage.getItem('deskBeverages')) || new Array(8).fill(0);
+    let deskLampsInactive = JSON.parse(localStorage.getItem('deskLampsInactive')) || new Array(8).fill(false);
+    let mySeatIndex = localStorage.getItem('mySeatIndex') ? parseInt(localStorage.getItem('mySeatIndex')) : 1;
+    let userName = localStorage.getItem('userName') || 'YOU';
+
+    function changeUserName(e) {
+      if (e) e.stopPropagation();
+      const newName = prompt("Enter your display name:", userName);
+      if (newName !== null && newName.trim() !== "") {
+        userName = newName.trim().toUpperCase();
+        localStorage.setItem('userName', userName);
+        renderDesks();
+      }
+    }
+
+    function renderDesks() {
+      const container = document.getElementById('desksContainer');
+      container.innerHTML = '';
+      characters.forEach((c, idx) => {
+        const bev = beverages[deskBeverages[idx]];
+        const isLampInactive = deskLampsInactive[idx];
+        const isMySeat = idx === mySeatIndex;
+        const slot = document.createElement('div');
+        slot.className = `desk-slot ${isMySeat ? 'my-seat' : ''}`;
+        slot.onclick = () => selectSeat(idx);
+
+        const userTagHTML = isMySeat 
+          ? `<div class="user-name-tag" onclick="changeUserName(event)" title="Click to change your name">${userName} ✏️</div>` 
+          : '';
+
+        slot.innerHTML = `
+          ${userTagHTML}
+          <div class="character">
+            <div class="character-head" style="background:${c.head}"><div class="headphones"></div></div>
+            <div class="character-body" style="background:${c.body}"></div>
+          </div>
+          <div class="desk-surface">
+            <!-- Multi-Beverage with Steam Animated ONLY on Chai -->
+            <div class="beverage-container ${bev.isChai ? 'is-chai' : ''}" onclick="event.stopPropagation(); cycleBeverage(${idx}, event)" title="Click to change drink">
+              <div class="steam-container">
+                <div class="steam-particle"></div>
+                <div class="steam-particle"></div>
+                <div class="steam-particle"></div>
+              </div>
+              <span class="beverage-icon">${bev.icon}</span>
+            </div>
+            
+            <!-- Stack of Textbooks on Desk -->
+            <div class="desk-books-stack">
+              <div class="desk-book" style="width:24px; background:#ef4444;"></div>
+              <div class="desk-book" style="width:22px; background:#3b82f6;"></div>
+              <div class="desk-book" style="width:26px; background:#10b981;"></div>
+            </div>
+
+            ${c.act === 'typing' 
+              ? `<div class="laptop"></div><div class="typing-hands"><div style="width:6px;height:6px;background:#fee2e2;border-radius:50%;"></div><div style="width:6px;height:6px;background:#fee2e2;border-radius:50%;"></div></div>`
+              : `<div class="notebook"></div><div class="pen-hand"></div>`}
+            <div class="desk-lamp ${isLampInactive ? 'inactive' : ''}" onclick="event.stopPropagation(); toggleLamp(${idx})" title="Toggle desk lamp">
+              <div class="lamp-base"></div><div class="lamp-stem"></div><div class="lamp-shade"></div><div class="lamp-glow"></div>
+            </div>
+          </div>
+          <div class="desk-legs"><div class="leg"></div><div class="leg"></div></div>
+        `;
+        container.appendChild(slot);
+      });
+    }
+
+    function selectSeat(idx) {
+      mySeatIndex = idx;
+      localStorage.setItem('mySeatIndex', idx);
+      renderDesks();
+    }
+
+    function cycleBeverage(deskIdx, event) {
+      deskBeverages[deskIdx] = (deskBeverages[deskIdx] + 1) % beverages.length;
+      localStorage.setItem('deskBeverages', JSON.stringify(deskBeverages));
+      const currentBev = beverages[deskBeverages[deskIdx]];
+      showPopText(event, `${currentBev.icon} ${currentBev.name}!`);
+      renderDesks();
+    }
+
+    function toggleLamp(deskIdx) {
+      deskLampsInactive[deskIdx] = !deskLampsInactive[deskIdx];
+      localStorage.setItem('deskLampsInactive', JSON.stringify(deskLampsInactive));
+      renderDesks();
+    }
+
+    renderDesks();
+
+    function showPopText(e, text) {
+      const pop = document.createElement('div');
+      pop.className = 'pop-bubble';
+      pop.innerText = text;
+      pop.style.left = `${e.clientX - 15}px`;
+      pop.style.top = `${e.clientY - 20}px`;
+      document.body.appendChild(pop);
+      setTimeout(() => pop.remove(), 1000);
+    }
+
+    const plants = ['🪴', '🌸', '🌻', '🌵', '🌿'];
+    let plantIdx = 0;
+    function interactPlant(e) {
+      plantIdx = (plantIdx + 1) % plants.length;
+      document.getElementById('plantProp').innerText = plants[plantIdx];
+      showPopText(e, '✨ Bloom!');
+    }
+
+    /* ==========================================================================
+       4. PANEL & THEME TOGGLES
+       ========================================================================== */
+    function togglePanel(panelId) {
+      const panel = document.getElementById(panelId);
+      const isVisible = panel.classList.contains('active');
+      document.querySelectorAll('.floating-panel').forEach(p => p.classList.remove('active'));
+      if (!isVisible) panel.classList.add('active');
+    }
+
+    function setTheme(theme) { document.body.className = `theme-${theme}`; }
+
+    /* ==========================================================================
+       5. TIMER & PRACTICAL ANALYTICS
+       ========================================================================== */
+    let is50MinMode = false;
+    let secondsLeft = 25 * 60;
+    let timerInterval = null;
+    let isRunning = false;
+
+    let totalSecondsStudied = parseInt(localStorage.getItem('totalSecondsStudied') || 0);
+    let pomosCompleted = parseInt(localStorage.getItem('pomosCompleted') || 0);
+
+    function updateStats() {
+      const mins = Math.floor(totalSecondsStudied / 60);
+      document.getElementById('totalHoursDisplay').innerText = `${mins}m`;
+      document.getElementById('pomoCountDisplay').innerText = pomosCompleted;
+
+      const targetPercent = Math.min(100, Math.floor((mins / 120) * 100));
+      document.getElementById('targetPercentText').innerText = `${targetPercent}%`;
+      document.getElementById('targetBarFill').style.width = `${targetPercent}%`;
+
+      if (mins > 60) {
+        document.getElementById('mindsetStatus').innerText = 'High Flow';
+      } else if (mins > 25) {
+        document.getElementById('mindsetStatus').innerText = 'Steady Pace';
+      } else {
+        document.getElementById('mindsetStatus').innerText = 'Getting Started';
+      }
+    }
+    updateStats();
+
+    function togglePomodoroMode() {
+      if (isRunning) return;
+      is50MinMode = !is50MinMode;
+      secondsLeft = is50MinMode ? 50 * 60 : 25 * 60;
+      document.getElementById('pomoModeText').innerText = is50MinMode ? '50/10' : '25/5';
+      updateTimerDisplay();
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timerBtn');
+      if (!isRunning) {
+        isRunning = true;
+        btn.innerText = '⏸ Pause';
+        timerInterval = setInterval(() => {
+          if (secondsLeft > 0) {
+            secondsLeft--;
+            totalSecondsStudied++;
+            localStorage.setItem('totalSecondsStudied', totalSecondsStudied);
+            updateTimerDisplay();
+            updateStats();
+          } else {
+            clearInterval(timerInterval);
+            pomosCompleted++;
+            localStorage.setItem('pomosCompleted', pomosCompleted);
+            updateStats();
+            playChimeSound();
+            alert('🎉 Focus Session Completed!');
+          }
+        }, 1000);
+      } else {
+        isRunning = false;
+        btn.innerText = '▶ Resume';
+        clearInterval(timerInterval);
+      }
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(secondsLeft / 60).toString().padStart(2, '0');
+      const s = (secondsLeft % 60).toString().padStart(2, '0');
+      document.getElementById('timerDisplay').innerText = `${m}:${s}`;
+    }
+
+    /* ==========================================================================
+       6. AUDIO MIXER & AUTOPLAY RESUME
+       ========================================================================== */
+    let audioCtx = null;
+    let soundNodes = { rain: null, fire: null, cafe: null };
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function updateVolume(type, val) {
+      initAudio();
+      const volume = parseFloat(val);
+
+      if (type === 'rain') {
+        const rainLayer1 = document.getElementById('rainLayer1');
+        const rainLayer2 = document.getElementById('rainLayer2');
+        if (volume > 0) {
+          rainLayer1.classList.add('active');
+          rainLayer2.classList.add('active');
+        } else {
+          rainLayer1.classList.remove('active');
+          rainLayer2.classList.remove('active');
+        }
+      }
+      
+      if (!soundNodes[type]) {
+        if (type === 'rain') soundNodes[type] = createNoiseStream(800);
+        if (type === 'fire') soundNodes[type] = createNoiseStream(400);
+        if (type === 'cafe') soundNodes[type] = createNoiseStream(1200);
+      }
+      
+      if (soundNodes[type]) {
+        soundNodes[type].gain.gain.setTargetAtTime(volume * 0.15, audioCtx.currentTime, 0.05);
+      }
+    }
+
+    function createNoiseStream(cutoffFreq) {
+      const bufferSize = audioCtx.sampleRate * 2;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const output = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+
+      const whiteNoise = audioCtx.createBufferSource();
+      whiteNoise.buffer = buffer;
+      whiteNoise.loop = true;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = cutoffFreq;
+
+      const gain = audioCtx.createGain();
+      gain.gain.value = 0;
+
+      whiteNoise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      whiteNoise.start();
+
+      return { source: whiteNoise, gain: gain };
+    }
+
+    function playChimeSound() {
+      initAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.5);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 1.5);
+    }
+
+    /* ==========================================================================
+       7. TASK MANAGER & SCHEDULE BOARD
+       ========================================================================== */
+    let tasks = JSON.parse(localStorage.getItem('studyTasks')) || [
+      { text: "interview prep", done: false }
+    ];
+
+    function saveAndRenderTasks() {
+      localStorage.setItem('studyTasks', JSON.stringify(tasks));
+      
+      const list = document.getElementById('todoList');
+      const boardList = document.getElementById('boardTaskList');
+      if (list) list.innerHTML = '';
+      if (boardList) boardList.innerHTML = '';
+
+      tasks.forEach((t, i) => {
+        if (list) {
+          const li = document.createElement('li');
+          li.className = `todo-item ${t.done ? 'done' : ''}`;
+          li.innerHTML = `
+            <span style="cursor:pointer;" onclick="toggleTaskDone(${i})">${t.text}</span>
+            <span style="cursor:pointer; color: #ef4444;" onclick="deleteTask(${i})">✕</span>
+          `;
+          list.appendChild(li);
+        }
+
+        if (boardList) {
+          const boardLi = document.createElement('li');
+          boardLi.className = `board-task-item ${t.done ? 'completed' : ''}`;
+          boardLi.innerText = `${t.done ? '✓' : '•'} ${t.text}`;
+          boardList.appendChild(boardLi);
+        }
+      });
+
+      document.getElementById('taskCount').innerText = tasks.length;
+    }
+
+    function addTodo() {
+      const input = document.getElementById('todoInput');
+      const text = input.value.trim();
+      if (text) {
+        tasks.push({ text: text, done: false });
+        input.value = '';
+        saveAndRenderTasks();
+      }
+    }
+
+    function handleKeyPress(e) {
+      if (e.key === 'Enter') addTodo();
+    }
+
+    function toggleTaskDone(index) {
+      tasks[index].done = !tasks[index].done;
+      saveAndRenderTasks();
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      saveAndRenderTasks();
+    }
+
+    // Initial render call
+    saveAndRenderTasks();
+  </script>
+</body>
+</html>
