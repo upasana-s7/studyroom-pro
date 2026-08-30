@@ -1,4 +1,4 @@
-# 📚 StudyRoom Pro
+# 📚 StudyRoom-Pro
 
 A simple web-based study platform designed to help students organize and manage their learning.
 
