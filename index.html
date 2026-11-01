@@ -395,6 +395,20 @@
     }
     .todo-item.done { text-decoration: line-through; opacity: 0.5; }
 
+
+    /* Small additions: embedded music and richer task details */
+    .music-panel iframe{width:100%;height:180px;border:0;border-radius:10px;margin-top:12px;background:rgba(0,0,0,.2)}
+    .music-url-row{display:flex;gap:8px;margin-top:12px}
+    .music-url-row input,.task-fields input{min-width:0;flex:1;padding:9px 10px;border:1px solid rgba(255,255,255,.14);border-radius:8px;background:rgba(255,255,255,.1);color:inherit}
+    .music-url-row input::placeholder,.task-fields input::placeholder{color:rgba(255,255,255,.58)}
+    .task-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+    .task-fields input:last-child{grid-column:1/-1}
+    .task-item-content{flex:1;min-width:0;overflow-wrap:anywhere}
+    .task-item-content small{display:block;opacity:.72;margin-top:3px}
+    .task-actions button{border:0;background:none;color:inherit;cursor:pointer;font-size:1rem}
+    .todo-item input[type=checkbox]{accent-color:var(--accent-color)}
+    .panel-hint{opacity:.7;font-size:.78rem;line-height:1.4;margin-top:8px}
+
     /* ==========================================================================
        5. RESPONSIVE MEDIA QUERIES
        ========================================================================== */
@@ -433,6 +447,7 @@
     <div class="dash-group">
       <button class="btn" onclick="togglePanel('soundPanel')">🎛️ Ambiance Mixer</button>
       <button class="btn" onclick="togglePanel('taskPanel')">📋 Tasks (<span id="taskCount">0</span>)</button>
+      <button class="btn" onclick="togglePanel('musicPanel')">🎵 Music</button>
 
       <div class="widget-box" style="color: #fef08a;">
         ⏳ Total Studied: <span id="totalHoursDisplay">0m</span>
@@ -532,17 +547,21 @@
     </div>
   </div>
 
-  <!-- Task Checklist Panel -->
+  <!-- Study Tasks Panel -->
   <div class="floating-panel" id="taskPanel">
-    <div style="display: flex; justify-content: space-between; align-items: center;">
-      <h4 style="font-size: 1rem;">My Targets For Today</h4>
-      <span style="cursor: pointer;" onclick="togglePanel('taskPanel')">✕</span>
+    <div style="display:flex;justify-content:space-between;align-items:center;"><h4 style="font-size:1rem;">📋 My Study Tasks</h4><span style="cursor:pointer;" onclick="togglePanel('taskPanel')">✕</span></div>
+    <div class="task-fields">
+      <input type="text" id="taskSubject" placeholder="Subject (e.g. Java)" maxlength="60" />
+      <input type="text" id="taskChapter" placeholder="Chapter / unit" maxlength="80" />
+      <input type="text" id="todoInput" placeholder="What do you need to do?" maxlength="180" onkeydown="if(event.key==='Enter') addTodo()" />
     </div>
-    <div class="todo-input-group">
-      <input type="text" id="todoInput" placeholder="Add schedule task..." onkeypress="handleKeyPress(event)" />
-      <button class="btn" onclick="addTodo()">Add</button>
-    </div>
-    <ul class="todo-list" id="todoList"></ul>
+    <button class="btn" style="width:100%;margin-top:9px;" onclick="addTodo()">＋ Add task</button>
+    <ul class="todo-list" id="todoList"></ul><p class="panel-hint">Tasks are saved in this browser on this device.</p>
+  </div>
+  <div class="floating-panel music-panel" id="musicPanel">
+    <div style="display:flex;justify-content:space-between;align-items:center;"><h4 style="font-size:1rem;">🎧 Study Music</h4><span style="cursor:pointer;" onclick="togglePanel('musicPanel')">✕</span></div>
+    <div class="music-url-row"><input id="musicUrl" type="url" placeholder="Paste a YouTube or Spotify link" aria-label="Music URL" /><button class="btn" onclick="loadStudyMusic()">Play</button></div>
+    <div id="musicEmbed"></div><p class="panel-hint">Supports YouTube videos/playlists and Spotify tracks, albums, playlists and shows. Playback may require your service account.</p>
   </div>
 
   <script>
@@ -880,64 +899,55 @@
     /* ==========================================================================
        7. TASK MANAGER & SCHEDULE BOARD
        ========================================================================== */
-    let tasks = JSON.parse(localStorage.getItem('studyTasks')) || [
-      { text: "interview prep", done: false }
-    ];
-
-    function saveAndRenderTasks() {
-      localStorage.setItem('studyTasks', JSON.stringify(tasks));
-      
-      const list = document.getElementById('todoList');
-      const boardList = document.getElementById('boardTaskList');
-      if (list) list.innerHTML = '';
-      if (boardList) boardList.innerHTML = '';
-
-      tasks.forEach((t, i) => {
-        if (list) {
-          const li = document.createElement('li');
-          li.className = `todo-item ${t.done ? 'done' : ''}`;
-          li.innerHTML = `
-            <span style="cursor:pointer;" onclick="toggleTaskDone(${i})">${t.text}</span>
-            <span style="cursor:pointer; color: #ef4444;" onclick="deleteTask(${i})">✕</span>
-          `;
-          list.appendChild(li);
-        }
-
-        if (boardList) {
-          const boardLi = document.createElement('li');
-          boardLi.className = `board-task-item ${t.done ? 'completed' : ''}`;
-          boardLi.innerText = `${t.done ? '✓' : '•'} ${t.text}`;
-          boardList.appendChild(boardLi);
-        }
+    const storedTasks=JSON.parse(localStorage.getItem('studyTasks')||'[]');
+    let tasks=storedTasks.map(t=>typeof t==='string'?{subject:'',chapter:'',text:t,done:false}:{subject:t.subject||'',chapter:t.chapter||'',text:t.text||'',done:!!t.done});
+    if(!localStorage.getItem('studyTasks'))tasks=[{subject:'',chapter:'',text:'interview prep',done:false}];
+    function saveAndRenderTasks(){
+      localStorage.setItem('studyTasks',JSON.stringify(tasks));
+      const list=document.getElementById('todoList'),board=document.getElementById('boardTaskList');
+      list.replaceChildren();if(board)board.replaceChildren();
+      tasks.forEach((t,i)=>{
+        const li=document.createElement('li');li.className='todo-item'+(t.done?' done':'');
+        const check=document.createElement('input');check.type='checkbox';check.checked=t.done;check.setAttribute('aria-label','Mark task complete');check.addEventListener('change',()=>toggleTaskDone(i));
+        const content=document.createElement('div');content.className='task-item-content';
+        const title=document.createElement('span');title.textContent=t.text;content.appendChild(title);
+        const meta=[t.subject,t.chapter].filter(Boolean).join(' · ');if(meta){const small=document.createElement('small');small.textContent=meta;content.appendChild(small);}
+        const actions=document.createElement('div');actions.className='task-actions';const remove=document.createElement('button');remove.type='button';remove.textContent='✕';remove.setAttribute('aria-label','Delete task');remove.addEventListener('click',()=>deleteTask(i));actions.appendChild(remove);
+        li.append(check,content,actions);list.appendChild(li);
+        if(board){const row=document.createElement('li');row.className='board-task-item'+(t.done?' completed':'');row.textContent=(t.done?'✓ ':'• ')+(t.subject?t.subject+': ':'')+t.text;board.appendChild(row);}
       });
-
-      document.getElementById('taskCount').innerText = tasks.length;
+      const count=document.getElementById('taskCount');if(count)count.textContent=tasks.filter(t=>!t.done).length;
     }
-
-    function addTodo() {
-      const input = document.getElementById('todoInput');
-      const text = input.value.trim();
-      if (text) {
-        tasks.push({ text: text, done: false });
-        input.value = '';
-        saveAndRenderTasks();
-      }
+    function addTodo(){
+      const subject=document.getElementById('taskSubject'),chapter=document.getElementById('taskChapter'),input=document.getElementById('todoInput'),value=input.value.trim();
+      if(!value){input.focus();return;}
+      tasks.push({subject:subject.value.trim(),chapter:chapter.value.trim(),text:value,done:false});
+      subject.value='';chapter.value='';input.value='';saveAndRenderTasks();subject.focus();
     }
+    function toggleTaskDone(i){if(!tasks[i])return;tasks[i].done=!tasks[i].done;saveAndRenderTasks();}
+    function deleteTask(i){tasks.splice(i,1);saveAndRenderTasks();}
 
-    function handleKeyPress(e) {
-      if (e.key === 'Enter') addTodo();
+    /* ==========================================================================
+       8. STUDY MUSIC PLAYER
+       ========================================================================== */
+    function getMusicEmbedUrl(raw){
+      try{
+        const u=new URL(raw.trim()),host=u.hostname.replace(/^www\./,'').toLowerCase();
+        if(host==='youtu.be'||host.endsWith('youtube.com')){
+          let id='';if(host==='youtu.be')id=u.pathname.slice(1).split('/')[0];else if(u.pathname==='/watch')id=u.searchParams.get('v')||'';else if(/^\/(embed|shorts)\//.test(u.pathname))id=u.pathname.split('/')[2]||'';
+          const list=u.searchParams.get('list');if(list&&(u.pathname==='/playlist'||!id))return 'https://www.youtube-nocookie.com/embed/videoseries?list='+encodeURIComponent(list);
+          return id?'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id):null;
+        }
+        if(host==='open.spotify.com'){const m=u.pathname.match(/^\/(playlist|track|album|episode|show)\/([A-Za-z0-9]+)$/);if(m)return 'https://open.spotify.com/embed/'+m[1]+'/'+m[2]+'?utm_source=generator';}
+      }catch(e){}return null;
     }
-
-    function toggleTaskDone(index) {
-      tasks[index].done = !tasks[index].done;
-      saveAndRenderTasks();
+    function loadStudyMusic(){
+      const input=document.getElementById('musicUrl'),embed=document.getElementById('musicEmbed'),src=getMusicEmbedUrl(input.value);
+      if(!src){embed.textContent='Please paste a supported YouTube or Spotify video, playlist, track, album or show link.';return;}
+      localStorage.setItem('studyMusicUrl',input.value.trim());const frame=document.createElement('iframe');frame.src=src;frame.title='Study music player';frame.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';frame.allowFullscreen=true;frame.loading='lazy';embed.replaceChildren(frame);
     }
-
-    function deleteTask(index) {
-      tasks.splice(index, 1);
-      saveAndRenderTasks();
-    }
-
+    const savedMusicUrl=localStorage.getItem('studyMusicUrl');
+    if(savedMusicUrl){document.getElementById('musicUrl').value=savedMusicUrl;const src=getMusicEmbedUrl(savedMusicUrl);if(src){const frame=document.createElement('iframe');frame.src=src;frame.title='Study music player';frame.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';frame.allowFullscreen=true;frame.loading='lazy';document.getElementById('musicEmbed').appendChild(frame);}}
     // Initial render call
     saveAndRenderTasks();
   </script>
