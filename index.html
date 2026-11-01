@@ -409,6 +409,19 @@
     .todo-item input[type=checkbox]{accent-color:var(--accent-color)}
     .panel-hint{opacity:.7;font-size:.78rem;line-height:1.4;margin-top:8px}
 
+    /* Extra room interactions */
+    .window{cursor:pointer;transition:filter .25s ease,transform .25s ease}
+    .window:hover{filter:brightness(1.12)}
+    .window:active{transform:scale(.985)}
+    .potted-plant-shelf{transform-origin:bottom center}
+    .potted-plant-shelf.watered{animation:plantBounce .65s ease}
+    @keyframes plantBounce{0%,100%{transform:scale(1)}35%{transform:scale(1.28) rotate(-7deg)}70%{transform:scale(1.12) rotate(5deg)}}
+    .character{cursor:pointer;transform-origin:bottom center}
+    .character.reacting{animation:characterReact .85s ease}
+    @keyframes characterReact{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-12px) rotate(-5deg)}60%{transform:translateY(-5px) rotate(5deg)}}
+    .desk-slot.my-seat .character-head{box-shadow:0 0 0 3px rgba(255,255,255,.16)}
+    .sound-row label{display:flex;align-items:center;gap:7px}
+
     /* ==========================================================================
        5. RESPONSIVE MEDIA QUERIES
        ========================================================================== */
@@ -476,12 +489,12 @@
 
       <!-- Windows with Rain & Drifting Clouds -->
       <div class="windows-frame">
-        <div class="window">
+        <div class="window" onclick="toggleWindowWeather()" title="Click the window to toggle rain">
           <div class="window-rain" id="rainLayer1"></div>
           <div class="cloud-track"><div class="real-cloud cloud-1"></div></div>
           <div class="window-panes"><div class="pane"></div><div class="pane"></div><div class="pane"></div><div class="pane"></div></div>
         </div>
-        <div class="window">
+        <div class="window" onclick="toggleWindowWeather()" title="Click the window to toggle rain">
           <div class="window-rain" id="rainLayer2"></div>
           <div class="cloud-track"><div class="real-cloud cloud-1" style="animation-delay: -10s;"></div></div>
           <div class="window-panes"><div class="pane"></div><div class="pane"></div><div class="pane"></div><div class="pane"></div></div>
@@ -505,7 +518,7 @@
 
       <!-- Dedicated Plant Shelf Under the Main Shelf -->
       <div class="plant-shelf">
-        <div class="potted-plant-shelf" id="plantProp" onclick="interactPlant(event)" title="Click to bloom!">🪴</div>
+        <div class="potted-plant-shelf" id="plantProp" onclick="interactPlant(event)" title="Click to water your plant!">🪴</div>
       </div>
 
       <!-- Practical Analytics Board -->
@@ -545,6 +558,23 @@
       <span>☕ Cozy Cafe Chatter</span>
       <input type="range" id="cafeVol" min="0" max="1" step="0.05" value="0" oninput="updateVolume('cafe', this.value)">
     </div>
+    <div class="sound-row">
+      <span>🌊 Ocean Waves</span>
+      <input type="range" id="oceanVol" min="0" max="1" step="0.05" value="0" oninput="updateVolume('ocean', this.value)">
+    </div>
+    <div class="sound-row">
+      <span>🍃 Soft Forest Wind</span>
+      <input type="range" id="windVol" min="0" max="1" step="0.05" value="0" oninput="updateVolume('wind', this.value)">
+    </div>
+    <div class="sound-row">
+      <span>💧 Flowing Stream</span>
+      <input type="range" id="streamVol" min="0" max="1" step="0.05" value="0" oninput="updateVolume('stream', this.value)">
+    </div>
+    <div class="sound-row">
+      <span>🦗 Night Crickets</span>
+      <input type="range" id="cricketsVol" min="0" max="1" step="0.05" value="0" oninput="updateVolume('crickets', this.value)">
+    </div>
+    <p class="panel-hint">Move multiple sliders to layer sounds together. New nature ambiences are generated in your browser.</p>
   </div>
 
   <!-- Study Tasks Panel -->
@@ -687,6 +717,15 @@
           </div>
           <div class="desk-legs"><div class="leg"></div><div class="leg"></div></div>
         `;
+        const character = slot.querySelector('.character');
+        character.addEventListener('click', (event) => {
+          event.stopPropagation();
+          character.classList.remove('reacting');
+          void character.offsetWidth;
+          character.classList.add('reacting');
+          showPopText(event, ['Stretch break! ✨', 'You got this! 💪', 'Back to focus! 📚'][Math.floor(Math.random() * 3)]);
+          setTimeout(() => character.classList.remove('reacting'), 900);
+        });
         container.appendChild(slot);
       });
     }
@@ -723,12 +762,30 @@
       setTimeout(() => pop.remove(), 1000);
     }
 
-    const plants = ['🪴', '🌸', '🌻', '🌵', '🌿'];
-    let plantIdx = 0;
+    const plantStages = ['🪴', '🌱', '🌿', '🪴', '🌸', '🌻'];
+    let plantIdx = parseInt(localStorage.getItem('plantGrowthStage') || '0', 10);
     function interactPlant(e) {
-      plantIdx = (plantIdx + 1) % plants.length;
-      document.getElementById('plantProp').innerText = plants[plantIdx];
-      showPopText(e, '✨ Bloom!');
+      plantIdx = (plantIdx + 1) % plantStages.length;
+      localStorage.setItem('plantGrowthStage', plantIdx);
+      const plant = document.getElementById('plantProp');
+      plant.textContent = plantStages[plantIdx];
+      plant.classList.remove('watered');
+      void plant.offsetWidth;
+      plant.classList.add('watered');
+      showPopText(e, plantIdx === plantStages.length - 1 ? 'Fully bloomed! 🌻' : 'A little water! 💧');
+    }
+    document.getElementById('plantProp').textContent = plantStages[plantIdx];
+
+    function toggleWindowWeather() {
+      const rain = document.getElementById('rainLayer1');
+      const active = !rain.classList.contains('active');
+      ['rainLayer1', 'rainLayer2'].forEach(id => document.getElementById(id).classList.toggle('active', active));
+      const rainSlider = document.getElementById('rainVol');
+      if (rainSlider) {
+        rainSlider.value = active ? Math.max(0.35, parseFloat(rainSlider.value)) : 0;
+        updateVolume('rain', rainSlider.value);
+      }
+      showPopText({clientX: window.innerWidth / 2, clientY: 210}, active ? 'Rainy window 🌧️' : 'Clouds clearing ☀️');
     }
 
     /* ==========================================================================
@@ -819,7 +876,7 @@
        6. AUDIO MIXER & AUTOPLAY RESUME
        ========================================================================== */
     let audioCtx = null;
-    let soundNodes = { rain: null, fire: null, cafe: null };
+    let soundNodes = { rain: null, fire: null, cafe: null, ocean: null, wind: null, stream: null, crickets: null };
 
     function initAudio() {
       if (!audioCtx) {
@@ -850,14 +907,21 @@
         if (type === 'rain') soundNodes[type] = createNoiseStream(800);
         if (type === 'fire') soundNodes[type] = createNoiseStream(400);
         if (type === 'cafe') soundNodes[type] = createNoiseStream(1200);
+        if (type === 'ocean') soundNodes[type] = createNoiseStream(520, 0.07, 0.09);
+        if (type === 'wind') soundNodes[type] = createNoiseStream(260, 0.035, 0.18);
+        if (type === 'stream') soundNodes[type] = createNoiseStream(2100, 0.012, 0.32);
+        if (type === 'crickets') soundNodes[type] = createNoiseStream(5200, 0.045, 4.8);
       }
       
       if (soundNodes[type]) {
         soundNodes[type].gain.gain.setTargetAtTime(volume * 0.15, audioCtx.currentTime, 0.05);
+        if (soundNodes[type].modulationGain) {
+          soundNodes[type].modulationGain.gain.setTargetAtTime(volume * soundNodes[type].modulationDepth, audioCtx.currentTime, 0.05);
+        }
       }
     }
 
-    function createNoiseStream(cutoffFreq) {
+    function createNoiseStream(cutoffFreq, modulationDepth = 0, modulationRate = 0.1) {
       const bufferSize = audioCtx.sampleRate * 2;
       const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
       const output = buffer.getChannelData(0);
@@ -879,7 +943,18 @@
       gain.connect(audioCtx.destination);
       whiteNoise.start();
 
-      return { source: whiteNoise, gain: gain };
+      let modulationGain = null;
+      if (modulationDepth > 0) {
+        const lfo = audioCtx.createOscillator();
+        modulationGain = audioCtx.createGain();
+        modulationGain.gain.value = 0;
+        lfo.frequency.value = modulationRate;
+        lfo.connect(modulationGain);
+        modulationGain.connect(gain.gain);
+        lfo.start();
+      }
+
+      return { source: whiteNoise, gain: gain, modulationGain, modulationDepth };
     }
 
     function playChimeSound() {
