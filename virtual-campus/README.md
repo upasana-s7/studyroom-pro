@@ -12,13 +12,20 @@ npm run dev
 
 ## Current prototype
 
-- Three.js 3D lobby with a stylized architectural environment
+- Three.js 3D interiors for the Main Lobby, Main Library, Solo Study Rooms, Group Study, Discussion Room, Presentation Room, and Campus Café
 - Procedural student characters with idle and walking animation
-- WASD / arrow-key movement for the first-person campus avatar
-- Drag-to-look camera controls
-- Room selector and atmosphere controls (room destinations are currently preview placeholders)
+- A player avatar that can move with WASD / arrow keys while the camera follows
+- Drag-to-look camera controls and a reset-view action
+- Day, sunset, and night atmosphere settings
+- Room selector with distinct room layouts and furniture
 - Focus timer with Pomodoro, 50-minute, and stopwatch modes
 
-## Planned next
+## In progress / planned
 
-Build distinct room scenes and interactions, then add character navigation, café ordering, ambience audio, and study-session history.
+- Character interactions and seating animations
+- Café ordering and carrying complimentary drinks/snacks
+- Ambient sound and rain audio
+- Persistent study-session history and daily/weekly summaries
+- More detailed character models, animation, and visual polish
+
+This is an early prototype. Room scenes are procedural placeholders and have not yet been browser-tested across devices.
