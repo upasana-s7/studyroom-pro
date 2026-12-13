@@ -305,11 +305,13 @@ function animate(now){
     const delta=Math.floor((now-lastTick)/1000);
     if(delta>0){lastTick+=delta*1000;if(stopwatch)elapsed+=delta;else{remaining=Math.max(0,remaining-delta);if(!remaining){stopTimer();timerStatus.textContent='SESSION COMPLETE ✦';showToast('Lovely work. Take a little break.');}}renderTimer();}
   }
-  const radius=15;
-  camera.position.x=Math.sin(targetYaw)*radius;
-  camera.position.z=Math.cos(targetYaw)*radius;
+  const radius=13;
+  const focusX=userAvatar?userAvatar.group.position.x:0;
+  const focusZ=userAvatar?userAvatar.group.position.z:0;
+  camera.position.x=focusX+Math.sin(targetYaw)*radius;
+  camera.position.z=focusZ+Math.cos(targetYaw)*radius;
   camera.position.y=7.5+targetPitch*8;
-  camera.lookAt(0,2.2,-1);
+  camera.lookAt(focusX,2.2,focusZ-1);
   renderer.render(scene,camera);
 }
 requestAnimationFrame(animate);
