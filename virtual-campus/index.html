@@ -21,7 +21,7 @@
           <div id="scene" aria-label="Interactive 3D virtual campus"></div>
           <div class="scene-vignette"></div>
           <div class="scene-heading"><span class="eyebrow">YOUR VIRTUAL CAMPUS</span><h1 id="scene-title">A little space to focus.</h1><p id="scene-subtitle">Find your corner. Settle in. Make it yours.</p></div>
-          <div class="scene-controls"><span class="control-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move around</span><span class="control-hint"><kbd>Drag</kbd> Look around</span><button class="soft-button" id="reset-view">Reset view ↗</button></div>
+          <div class="scene-controls"><span class="control-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move around</span><span class="control-hint"><kbd>Drag</kbd> Look around</span><span class="control-hint"><kbd>E</kbd> Sit / interact</span><button class="soft-button" id="reset-view">Reset view ↗</button></div>
           <div class="scene-toast" id="toast" role="status"></div>
         </section>
         <aside class="side-panel">
@@ -37,7 +37,7 @@
           </div></div>
           <div class="panel-section atmosphere"><div class="section-heading"><h3>Set the atmosphere</h3></div><div class="choice-row" id="time-choices"><button class="choice active" data-time="day">☀ Day</button><button class="choice" data-time="sunset">◒ Sunset</button><button class="choice" data-time="night">☾ Night</button></div><div class="choice-row" id="weather-choices"><button class="choice active" data-weather="clear">Clear skies</button><button class="choice" data-weather="rain">Rain</button></div></div>
           <div class="panel-section session"><div class="section-heading"><div><span class="eyebrow">YOUR FOCUS SESSION</span><h3 id="timer-display">25:00</h3></div><span class="session-status" id="timer-status">READY WHEN YOU ARE</span></div><div class="timer-actions"><button class="primary-button" id="timer-start">Start focus</button><button class="soft-button" id="timer-reset">Reset</button></div><div class="timer-modes"><button class="mode active" data-minutes="25">Pomodoro</button><button class="mode" data-minutes="50">50 min</button><button class="mode" data-minutes="0">Stopwatch</button></div></div>
-          <div class="panel-footer"><span>Made for slower, softer study days.</span><span>v0.1 · Campus preview</span></div>
+          <div class="panel-section cafe-orders" id="cafe-orders" hidden><div class="section-heading"><h3>Complimentary café</h3><span class="muted">On the house</span></div><div class="cafe-menu"><button data-order="Coffee">☕ Coffee</button><button data-order="Tea">🍵 Tea</button><button data-order="Juice">🧃 Juice</button><button data-order="Water">💧 Water</button><button data-order="Croissant">🥐 Croissant</button><button data-order="Cookie">🍪 Cookie</button></div><p id="cafe-order-status">Pick up a little something for your study session.</p><div id="carried-item" hidden></div></div><div class="panel-section progress-panel"><div class="section-heading"><h3>Your study rhythm</h3><span class="muted">Saved on this device</span></div><div class="stats-grid"><div><b id="today-minutes">0m</b><small>Today</small></div><div><b id="week-minutes">0m</b><small>This week</small></div><div><b id="session-count">0</b><small>Sessions</small></div></div><div id="session-history">Your completed sessions will appear here.</div></div><div class="panel-footer"><span>Made for slower, softer study days.</span><span>v0.1 · Campus preview</span></div>
         </aside>
       </main>
     </div>
