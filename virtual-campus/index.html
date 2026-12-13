@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#172b35" />
+    <title>StudyRoom Pro — Virtual Campus</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <a class="brand" href="#"><span class="brand-mark">S</span><span>studyroom<span class="brand-light">.pro</span></span></a>
+        <div class="location"><span class="live-dot"></span><span id="room-label">Main Lobby</span><span class="location-divider">/</span><span id="campus-clock">09:41 AM</span></div>
+        <div class="top-actions"><button class="icon-button" id="sound-toggle" aria-label="Toggle ambience">♫</button><button class="avatar" title="Your profile">U</button></div>
+      </header>
+      <main class="campus-layout">
+        <section class="scene-wrap">
+          <div id="scene" aria-label="Interactive 3D virtual campus"></div>
+          <div class="scene-vignette"></div>
+          <div class="scene-heading"><span class="eyebrow">YOUR VIRTUAL CAMPUS</span><h1 id="scene-title">A little space to focus.</h1><p id="scene-subtitle">Find your corner. Settle in. Make it yours.</p></div>
+          <div class="scene-controls"><span class="control-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move around</span><span class="control-hint"><kbd>Drag</kbd> Look around</span><button class="soft-button" id="reset-view">Reset view ↗</button></div>
+          <div class="scene-toast" id="toast" role="status"></div>
+        </section>
+        <aside class="side-panel">
+          <div class="panel-section welcome"><div><span class="eyebrow">MONDAY, YOUR WAY</span><h2>Welcome back.</h2><p>Where shall we study today?</p></div><div class="weather-icon">☀</div></div>
+          <div class="panel-section"><div class="section-heading"><h3>Explore the building</h3><span class="muted">7 spaces</span></div><div class="room-list" id="room-list">
+            <button class="room-option active" data-room="lobby"><span class="room-icon">⌂</span><span><b>Main Lobby</b><small>Take a breather</small></span><span class="room-arrow">↗</span></button>
+            <button class="room-option" data-room="library"><span class="room-icon">▤</span><span><b>Main Library</b><small>Quiet, focused study</small></span><span class="room-arrow">↗</span></button>
+            <button class="room-option" data-room="solo"><span class="room-icon">▣</span><span><b>Solo Study Rooms</b><small>Your own little bubble</small></span><span class="room-arrow">↗</span></button>
+            <button class="room-option" data-room="group"><span class="room-icon">♧</span><span><b>Group Study</b><small>Study alongside others</small></span><span class="room-arrow">↗</span></button>
+            <button class="room-option" data-room="discussion"><span class="room-icon">◌</span><span><b>Discussion Room</b><small>Talk it through</small></span><span class="room-arrow">↗</span></button>
+            <button class="room-option" data-room="presentation"><span class="room-icon">▱</span><span><b>Presentation Room</b><small>Practice your delivery</small></span><span class="room-arrow">↗</span></button>
+            <button class="room-option" data-room="cafe"><span class="room-icon">☕</span><span><b>Campus Café</b><small>A little refreshment</small></span><span class="room-arrow">↗</span></button>
+          </div></div>
+          <div class="panel-section atmosphere"><div class="section-heading"><h3>Set the atmosphere</h3></div><div class="choice-row" id="time-choices"><button class="choice active" data-time="day">☀ Day</button><button class="choice" data-time="sunset">◒ Sunset</button><button class="choice" data-time="night">☾ Night</button></div><div class="choice-row" id="weather-choices"><button class="choice active" data-weather="clear">Clear skies</button><button class="choice" data-weather="rain">Rain</button></div></div>
+          <div class="panel-section session"><div class="section-heading"><div><span class="eyebrow">YOUR FOCUS SESSION</span><h3 id="timer-display">25:00</h3></div><span class="session-status" id="timer-status">READY WHEN YOU ARE</span></div><div class="timer-actions"><button class="primary-button" id="timer-start">Start focus</button><button class="soft-button" id="timer-reset">Reset</button></div><div class="timer-modes"><button class="mode active" data-minutes="25">Pomodoro</button><button class="mode" data-minutes="50">50 min</button><button class="mode" data-minutes="0">Stopwatch</button></div></div>
+          <div class="panel-footer"><span>Made for slower, softer study days.</span><span>v0.1 · Campus preview</span></div>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
