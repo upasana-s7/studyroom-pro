@@ -112,7 +112,7 @@ function makePerson(x,z,shirt,skin,hair,phase=0,parent=interior) {
   }
   const legs=[];
   for(const side of [-1,1]){
-    const hip=new THREE.Group(); hip.position.set(side*.145,-.36,0); group.add(hip);
+    const hip=new THREE.Group(); hip.position.set(side*.145,.76,0); group.add(hip);
     const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.115,.38,5,10),trouserMat);
     thigh.position.y=-.22; thigh.castShadow=true; hip.add(thigh);
     const knee=new THREE.Group(); knee.position.y=-.43; hip.add(knee);
@@ -138,9 +138,15 @@ function makePlant(x,z,scale=1) {
 function makeDesk(x,z,width=2.5) {
   box(width,.16,1.15,mats.wood,x,1.35,z);
   for(const dx of [-width*.4,width*.4]) for(const dz of [-.42,.42]) box(.12,1.35,.12,mats.trim,x+dx,.67,z+dz);
-  box(.75,.055,.55,mats.dark,x,1.47,z-.12);
-  box(.52,.05,.38,mats.cream,x,1.53,z-.12);
-  box(.65,.08,.12,mats.trim,x,1.58,z+.48);
+  // Laptop, notebook, pen and a small adjustable reading lamp.
+  box(.82,.045,.55,mats.dark,x,1.47,z-.12);
+  const screen=box(.78,.62,.055,mats.dark,x,1.79,z-.37);
+  screen.rotation.x=-.12;
+  box(.68,.42,.025,new THREE.MeshStandardMaterial({color:'#7faaa1',emissive:'#243e39',emissiveIntensity:.24}),x,1.79,z-.333).rotation.x=-.12;
+  box(.72,.025,.45,mats.cream,x-.72,1.45,z+.08);
+  box(.38,.025,.06,mats.trim,x-.72,1.47,z+.34);
+  cylinder(.035,.05,.58,mats.trim,x+width*.36,1.72,z-.3);
+  sphere(.16,new THREE.MeshStandardMaterial({color:'#e7c98f',emissive:'#a67a3d',emissiveIntensity:.22}),x+width*.36,2.02,z-.3);
 }
 function makeChair(x,z, color=mats.green) {
   box(.9,.16,.85,color,x,.65,z);
@@ -165,7 +171,20 @@ function makeArchitecture({wall='#eee5d5',floor='#c7b9a3',windows=true}={}) {
       box(2.8,.12,.22,mats.trim,x,2.5,-10.35);
       box(2.8,.12,.22,mats.trim,x,6.4,-10.35);
       box(.1,3.6,.25,mats.trim,x,4.45,-10.25);
+      box(2.35,.055,.18,mats.cream,x,2.58,-10.12);
     }
+  }
+  // Architectural finishing: skirting, ceiling beams and warm wall sconces.
+  box(25.7,.22,.22,mats.trim,0,.02,-10.42);
+  box(.22,.22,21.2,mats.trim,-12.78,.02,0);
+  box(.22,.22,21.2,mats.trim,12.78,.02,0);
+  for(const x of [-8,0,8]){
+    box(.18,.18,20,mats.wood,x,7.35,0);
+    const lamp=new THREE.Group(); lamp.position.set(x,5.5,-10.35); interior.add(lamp);
+    const back=new THREE.Mesh(new THREE.BoxGeometry(.42,.55,.12),mats.trim); lamp.add(back);
+    const glow=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),new THREE.MeshStandardMaterial({color:'#ffe2ae',emissive:'#ffbd70',emissiveIntensity:.7,roughness:.4}));
+    glow.position.z=-.1; lamp.add(glow);
+    const light=new THREE.PointLight('#ffdfb5',3.5,7); light.position.set(x,5.35,-9.7); interior.add(light);
   }
 }
 function addWallSign(label) {
