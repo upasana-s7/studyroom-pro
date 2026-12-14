@@ -23,3 +23,10 @@ A separate experimental build of StudyRoom Pro. The original root-level app is p
 ## Prototype notes
 
 This is an early procedural 3D prototype, not a finished game. Seating is a simple avatar pose rather than detailed skeletal animation; café orders are local UI interactions rather than networked inventory; ambience is generated in-browser and intentionally subtle. Session history is stored in this browser on this device. Test locally before presenting it as complete.
+
+
+## Visual upgrade in progress
+
+The current character pass uses articulated procedural 3D characters with facial details, clothing, separate arm and leg joints, and idle, walking, and seated pose animation. Room architecture now includes additional trim, wall lighting, and more detailed desk props.
+
+This is an intermediate visual pass, not the final character-art pipeline. The next quality step is to replace the procedural people with licensed, textured rigged GLB characters and authored animation clips, then refine the campus materials, lighting, and environmental effects. Browser/device visual QA is still required.
