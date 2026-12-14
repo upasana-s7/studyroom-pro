@@ -54,25 +54,76 @@ const sphere = (r,mat,x,y,z,parent=interior) => {
 
 const people = [];
 let userAvatar = null;
-function makePerson(x,z,shirt,skin,hair,phase=0, parent=interior) {
-  const group = new THREE.Group();
-  group.position.set(x,0,z);
-  parent.add(group);
-  const shirtMat = new THREE.MeshStandardMaterial({ color: shirt, roughness: .9 });
-  const skinMat = new THREE.MeshStandardMaterial({ color: skin, roughness: .9 });
-  const hairMat = new THREE.MeshStandardMaterial({ color: hair, roughness: 1 });
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(.34,.72,4,8),shirtMat);
-  body.position.y=1.08; body.castShadow=true; group.add(body);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),skinMat);
-  head.position.y=1.85; head.castShadow=true; group.add(head);
-  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(.31,16,8,0,Math.PI*2,0,Math.PI*.56),hairMat);
-  hairCap.position.y=2.02; group.add(hairCap);
-  const legs=[];
-  for(const dx of [-.16,.16]) {
-    const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,3,6),new THREE.MeshStandardMaterial({color:'#49545a'}));
-    leg.position.set(dx,.42,0); leg.castShadow=true; group.add(leg); legs.push(leg);
+const matCache = new Map();
+function material(color, roughness=.82, metalness=0) {
+  const key=color+'|'+roughness+'|'+metalness;
+  if(!matCache.has(key)) matCache.set(key,new THREE.MeshStandardMaterial({color,roughness,metalness}));
+  return matCache.get(key);
+}
+function roundedBox(w,h,d,mat,r=.08) {
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+  mesh.castShadow=true; mesh.receiveShadow=true;
+  return mesh;
+}
+function makePerson(x,z,shirt,skin,hair,phase=0,parent=interior) {
+  const group=new THREE.Group();
+  group.position.set(x,0,z); parent.add(group);
+  const shirtMat=material(shirt,.88), skinMat=material(skin,.9), hairMat=material(hair,.96);
+  const trouserMat=material(['#384653','#46515a','#5b4b48','#354b47'][Math.floor(Math.abs(phase*7)%4)],.92);
+  const shoeMat=material('#303b40',.92);
+  const torso=new THREE.Group(); torso.position.y=1.12; group.add(torso);
+  const body=new THREE.Mesh(new THREE.CapsuleGeometry(.29,.58,6,12),shirtMat);
+  body.castShadow=true; body.receiveShadow=true; torso.add(body);
+  const collar=new THREE.Mesh(new THREE.TorusGeometry(.13,.035,8,18),material('#e9dfce'));
+  collar.rotation.x=Math.PI/2; collar.position.set(0,.28,-.015); torso.add(collar);
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.2,12),skinMat);
+  neck.position.y=.43; torso.add(neck);
+  const headGroup=new THREE.Group(); headGroup.position.set(0,.78,-.015); torso.add(headGroup);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.285,24,20),skinMat);
+  head.scale.set(.92,1.08,.94); head.castShadow=true; headGroup.add(head);
+  const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.292,24,16,0,Math.PI*2,0,Math.PI*.58),hairMat);
+  hairCap.position.y=.065; hairCap.scale.set(1.02,1.03,1.02); hairCap.castShadow=true; headGroup.add(hairCap);
+  // Soft fringe and side locks give each face a less toy-like silhouette.
+  const fringe=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),hairMat);
+  fringe.scale.set(1.3,.45,.75); fringe.position.set(0,.12,-.225); headGroup.add(fringe);
+  for(const side of [-1,1]){
+    const ear=new THREE.Mesh(new THREE.SphereGeometry(.065,12,10),skinMat);
+    ear.position.set(side*.27,-.025,0); headGroup.add(ear);
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(.027,12,10),material('#292c2c',.4));
+    eye.position.set(side*.095,.005,-.258); headGroup.add(eye);
+    const brow=new THREE.Mesh(new THREE.BoxGeometry(.075,.018,.025),hairMat);
+    brow.position.set(side*.095,.065,-.26); headGroup.add(brow);
+    const lock=new THREE.Mesh(new THREE.SphereGeometry(.105,12,10),hairMat);
+    lock.scale.set(.75,1.5,.85); lock.position.set(side*.235,-.025,-.015); headGroup.add(lock);
   }
-  const person={group,phase,legs,head,walk:false};
+  const nose=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),skinMat);
+  nose.scale.set(.8,1.15,.8); nose.position.set(0,-.045,-.275); headGroup.add(nose);
+  const arms=[];
+  for(const side of [-1,1]){
+    const shoulder=new THREE.Group(); shoulder.position.set(side*.31,.27,0); torso.add(shoulder);
+    const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.34,5,10),shirtMat);
+    upper.position.y=-.22; upper.castShadow=true; shoulder.add(upper);
+    const elbow=new THREE.Group(); elbow.position.y=-.42; shoulder.add(elbow);
+    const lower=new THREE.Mesh(new THREE.CapsuleGeometry(.082,.31,5,10),skinMat);
+    lower.position.y=-.19; lower.castShadow=true; elbow.add(lower);
+    const hand=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),skinMat);
+    hand.position.y=-.39; elbow.add(hand);
+    arms.push({shoulder,elbow,side});
+  }
+  const legs=[];
+  for(const side of [-1,1]){
+    const hip=new THREE.Group(); hip.position.set(side*.145,-.36,0); group.add(hip);
+    const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.115,.38,5,10),trouserMat);
+    thigh.position.y=-.22; thigh.castShadow=true; hip.add(thigh);
+    const knee=new THREE.Group(); knee.position.y=-.43; hip.add(knee);
+    const calf=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.34,5,10),trouserMat);
+    calf.position.y=-.18; calf.castShadow=true; knee.add(calf);
+    const shoe=roundedBox(.19,.13,.32,shoeMat,.05); shoe.position.set(0,-.38,-.065); knee.add(shoe);
+    legs.push({hip,knee,side});
+  }
+  const bag=new THREE.Mesh(new THREE.BoxGeometry(.27,.38,.16),material('#8c7059'));
+  bag.position.set(.22,-.02,.23); bag.rotation.z=-.12; torso.add(bag);
+  const person={group,phase,legs,arms,headGroup,torso,body,walk:false,seated:false,gesture:Math.sin(phase*2),baseX:x,baseZ:z};
   people.push(person);
   return person;
 }
@@ -265,7 +316,22 @@ document.querySelector('#reset-view').addEventListener('click',()=>{targetYaw=0;
 const keys={};
 const interactionHint=document.createElement('div');interactionHint.className='interaction-hint';document.querySelector('.scene-wrap').appendChild(interactionHint);
 const roomSpots={lobby:[[-8,7.8]],library:[[-8,-3],[-3,-3],[2,-3],[7,-3],[-8,4],[7,4]],solo:[[-8,-2],[-2,-2],[4,-2],[9,-2]],group:[[-6,0],[5,0]],discussion:[[0,0]],presentation:[[-8,0],[-4,0],[0,0],[4,0],[8,0]],cafe:[[-7,-1],[0,2],[7,-1]]};
-function interact(){if(!userAvatar)return;if(seated){seated=false;userAvatar.group.position.y=0;showToast('You got up. Stretch a little!');return;}const p=userAvatar.group.position,spots=roomSpots[currentRoom]||[];let nearest=null,dist=Infinity;for(const s of spots){const d=Math.hypot(p.x-s[0],p.z-s[1]);if(d<dist){dist=d;nearest=s;}}if(dist<2.7){seated=true;userAvatar.group.position.set(nearest[0],-0.25,nearest[1]+0.7);showToast('Settled in. Press E to get up.');}else showToast('Move closer to a seat or study spot.');}
+function interact(){
+  if(!userAvatar)return;
+  if(seated){
+    seated=false; userAvatar.seated=false;
+    showToast('You got up. Stretch a little!');
+    return;
+  }
+  const p=userAvatar.group.position,spots=roomSpots[currentRoom]||[];
+  let nearest=null,dist=Infinity;
+  for(const s of spots){const d=Math.hypot(p.x-s[0],p.z-s[1]);if(d<dist){dist=d;nearest=s;}}
+  if(dist<2.7){
+    seated=true; userAvatar.seated=true;
+    userAvatar.group.position.set(nearest[0],0,nearest[1]+.45);
+    showToast('Settled in. Press E to get up.');
+  } else showToast('Move closer to a seat or study spot.');
+}
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'&&!e.repeat)interact();});
 
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;});
@@ -310,13 +376,27 @@ function animate(now){
     const dz=-move.x*Math.sin(targetYaw)+move.z*Math.cos(targetYaw);
     userAvatar.group.position.x=THREE.MathUtils.clamp(userAvatar.group.position.x+dx,-11,11);
     userAvatar.group.position.z=THREE.MathUtils.clamp(userAvatar.group.position.z+dz,-8.5,8.5);
-    userAvatar.walk=true;
+    userAvatar.walk=true; userAvatar.group.rotation.y=Math.atan2(dx,dz);
   } else if(userAvatar) userAvatar.walk=false;
-  if(userAvatar){userAvatar.group.scale.y=THREE.MathUtils.lerp(userAvatar.group.scale.y,seated?0.76:1,0.12);const near=(roomSpots[currentRoom]||[]).some(s=>Math.hypot(userAvatar.group.position.x-s[0],userAvatar.group.position.z-s[1])<2.7);interactionHint.textContent=seated?'E · Get up':'E · Sit / interact';interactionHint.style.opacity=seated||near?'1':'0';}
+  if(userAvatar){userAvatar.group.scale.y=THREE.MathUtils.lerp(userAvatar.group.scale.y,1,0.12);const near=(roomSpots[currentRoom]||[]).some(s=>Math.hypot(userAvatar.group.position.x-s[0],userAvatar.group.position.z-s[1])<2.7);interactionHint.textContent=seated?'E · Get up':'E · Sit / interact';interactionHint.style.opacity=seated||near?'1':'0';}
   people.forEach((p,i)=>{
-    p.phase+=dt*(p.walk?11:1.5);
-    p.head.position.y=1.85+Math.sin(p.phase+i)*.025;
-    p.legs.forEach((leg,j)=>leg.rotation.x=p.walk?Math.sin(p.phase+j*Math.PI)*.55:Math.sin(p.phase+j)*.025);
+    p.phase+=dt*(p.walk?9:1.35);
+    const breath=Math.sin(p.phase*1.7+i)*.012;
+    p.torso.position.y=1.12+breath;
+    p.headGroup.rotation.y=Math.sin(p.phase*.55+i*1.7)*.09;
+    p.headGroup.rotation.x=Math.sin(p.phase*.8+i)*.018;
+    p.legs.forEach((leg,j)=>{
+      const swing=p.walk?Math.sin(p.phase+j*Math.PI)*.62:0;
+      leg.hip.rotation.x=p.seated?(j===0?-.95:-.95):swing;
+      leg.knee.rotation.x=p.seated?1.12:(p.walk?Math.max(0,Math.sin(p.phase+j*Math.PI))*0.7:0);
+    });
+    p.arms.forEach((arm,j)=>{
+      const wave=Math.sin(p.phase*1.25+i+j)*.035;
+      arm.shoulder.rotation.x=p.seated?-.72+(j*.08):p.walk?Math.sin(p.phase+j*Math.PI)*.38:wave;
+      arm.shoulder.rotation.z=arm.side*(p.seated?.12:.035);
+      arm.elbow.rotation.x=p.seated?-.65:Math.sin(p.phase*.8+i+j)*.08;
+    });
+    p.body.rotation.x=p.seated?-.12:0;
   });
   if(running){
     const delta=Math.floor((now-lastTick)/1000);
