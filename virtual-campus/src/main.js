@@ -414,9 +414,9 @@ function buildCafe() {
   makePlant(-11,7,1.1);makePlant(11,7,1.1);
   // Café staff member behind the counter and students taking a break.
   makePerson(2.7,-6.4,'#f0eee6','#d7a17e','#493b35',1.5);
-  spawnStudent(-7,-1.1,'#6f8f87','#e4b99a','#332d2a',2.5,'chat',Math.PI);
-  spawnStudent(7,-1.1,'#c77c60','#d7a17e','#493b35',3.5,'chat',0);
-  spawnStudent(-6,5.9,'#d5a75e','#a96f52','#292626',4.5,'read',Math.PI);
+  spawnStudent(-7,-2.25,'#6f8f87','#e4b99a','#332d2a',2.5,'chat',0);
+  spawnStudent(7,.25,'#c77c60','#d7a17e','#493b35',3.5,'chat',Math.PI);
+  spawnStudent(-6,7.12,'#d5a75e','#a96f52','#292626',4.5,'read',0);
   makePerson(7,7,'#8293b4','#f0c8a7','#59443b',5.5);
 }
 const builders={lobby:buildLobby,library:buildLibrary,solo:buildSolo,group:buildGroup,discussion:buildDiscussion,presentation:buildPresentation,cafe:buildCafe};
