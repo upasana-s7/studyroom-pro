@@ -317,13 +317,13 @@ function buildLibrary() {
   makePlant(-11,7,1.1); makePlant(11,7,1.1);
   makeWallClock(0,5.55,-10.05);
   // Occupied desks: different students are reading, typing and taking notes.
-  spawnStudent(-8,-4.95,'#647b83','#c98f70','#292522',.2,'study',Math.PI);
-  spawnStudent(-3,-4.95,'#9b6e58','#e2b99a','#45372f',1.2,'read',Math.PI);
-  spawnStudent(3,-4.95,'#687b62','#9b684e','#211f20',2.1,'study',Math.PI);
-  spawnStudent(8,-4.95,'#b08a58','#edc7a6','#3b3029',3.1,'read',Math.PI);
-  spawnStudent(-8,4.05,'#65728a','#d7a17e','#493b35',4.1,'study',0);
-  spawnStudent(3,4.05,'#8b6b78','#e4b99a','#302b2b',5.1,'read',0);
-  spawnStudent(8,4.05,'#637e7a','#a96f52','#292626',6.1,'study',0);
+  spawnStudent(-8,-3.88,'#647b83','#c98f70','#292522',.2,'study',0);
+  spawnStudent(-3,-3.88,'#9b6e58','#e2b99a','#45372f',1.2,'read',0);
+  spawnStudent(3,-3.88,'#687b62','#9b684e','#211f20',2.1,'study',0);
+  spawnStudent(8,-3.88,'#b08a58','#edc7a6','#3b3029',3.1,'read',0);
+  spawnStudent(-8,5.12,'#65728a','#d7a17e','#493b35',4.1,'study',Math.PI);
+  spawnStudent(3,5.12,'#8b6b78','#e4b99a','#302b2b',5.1,'read',Math.PI);
+  spawnStudent(8,5.12,'#637e7a','#a96f52','#292626',6.1,'study',Math.PI);
   makePerson(-10,6.5,'#8293b4','#f0c8a7','#59443b',7);
   // Quiet-zone details: acoustic panels, wall notices and a return trolley.
   for(const x of [-11,-7,7,11]) box(1.4,1.2,.12,mats.upholstery,x,5.1,-10.28);
