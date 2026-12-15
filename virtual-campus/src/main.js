@@ -126,9 +126,36 @@ function makePerson(x,z,shirt,skin,hair,phase=0,parent=interior) {
   const person={group,phase,legs,arms,headGroup,torso,body,walk:false,seated:false,gesture:Math.sin(phase*2),baseX:x,baseZ:z,
     activity:['study','read','chat','idle'][Math.floor(Math.abs(phase*11)%4)],
     target:new THREE.Vector3(x,0,z), nextMove:2+Math.abs(Math.sin(phase*4))*5,
-    home:new THREE.Vector3(x,0,z)};
+    home:new THREE.Vector3(x,0,z),stationary:false};
   people.push(person);
   return person;
+}
+function spawnStudent(x,z,shirt,skin,hair,phase,activity='study',rotation=0) {
+  const p=makePerson(x, z, shirt, skin, hair, phase);
+  p.activity=activity; p.stationary=true; p.seated=true;
+  p.group.rotation.y=rotation;
+  return p;
+}
+function makeBookStack(x,y,z,count=4) {
+  const colors=['#8b594b','#526d63','#c69b61','#53677d','#a87558'];
+  for(let i=0;i<count;i++){
+    const book=box(.34,.075,.48,material(colors[i%colors.length],.9),x,y+i*.08,z);
+    book.rotation.y=(i%2)*.08;
+  }
+}
+function makeStudyLamp(x,z) {
+  cylinder(.18,.2,.08,mats.dark,x,1.48,z);
+  cylinder(.045,.055,.48,mats.trim,x,1.72,z);
+  const shade=new THREE.Mesh(new THREE.ConeGeometry(.24,.22,16,1,true),material('#d9bd87',.65));
+  shade.position.set(x,1.99,z); shade.rotation.x=Math.PI; interior.add(shade);
+  const glow=new THREE.PointLight('#ffe0a8',1.5,3); glow.position.set(x,1.88,z); interior.add(glow);
+}
+function makeWallClock(x,y,z) {
+  cylinder(.42,.42,.08,mats.cream,x,y,z);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(.42,.045,8,32),mats.trim);
+  rim.position.set(x,y,z+.06); interior.add(rim);
+  box(.025,.27,.025,mats.dark,x,y+.08,z+.12);
+  box(.2,.025,.025,mats.dark,x+.08,y,z+.12);
 }
 function makePlant(x,z,scale=1) {
   cylinder(.48*scale,.6*scale,.55*scale,mats.trim,x,.2*scale,z);
@@ -403,7 +430,7 @@ function animate(now){
   if(userAvatar){userAvatar.group.scale.y=THREE.MathUtils.lerp(userAvatar.group.scale.y,1,0.12);const near=(roomSpots[currentRoom]||[]).some(s=>Math.hypot(userAvatar.group.position.x-s[0],userAvatar.group.position.z-s[1])<2.7);interactionHint.textContent=seated?'E · Get up':'E · Sit / interact';interactionHint.style.opacity=seated||near?'1':'0';}
   people.forEach((p,i)=>{
     // Background students move naturally between nearby points instead of standing frozen.
-    if(p!==userAvatar){
+    if(p!==userAvatar && !p.stationary){
       p.nextMove-=dt;
       const pos=p.group.position;
       if(p.nextMove<=0 && !p.walk){
@@ -439,9 +466,9 @@ function animate(now){
       const wave=Math.sin(p.phase*1.25+i+j)*.035;
       const typing=p.activity==='study'&&!p.walk;
       const chatting=p.activity==='chat'&&!p.walk;
-      arm.shoulder.rotation.x=p.seated?-.72+(j*.08):p.walk?Math.sin(p.phase+j*Math.PI)*.38:typing?-.48:chatting?-.18+Math.sin(p.phase*2+j)*.22:wave;
+      arm.shoulder.rotation.x=p.seated?(reading?-.92:typing?-.82:chatting?-.58:-.72)+(j*.08):p.walk?Math.sin(p.phase+j*Math.PI)*.38:typing?-.48:chatting?-.18+Math.sin(p.phase*2+j)*.22:wave;
       arm.shoulder.rotation.z=arm.side*(chatting?Math.sin(p.phase*2+j)*.18:(p.seated?.12:.035));
-      arm.elbow.rotation.x=p.seated?-.65:typing?-.9:chatting?-.35:Math.sin(p.phase*.8+i+j)*.08;
+      arm.elbow.rotation.x=p.seated?(reading?-.25:typing?-.95:chatting?-.25:-.65):typing?-.9:chatting?-.35:Math.sin(p.phase*.8+i+j)*.08;
     });
     p.body.rotation.x=p.seated?-.12:0;
   });
