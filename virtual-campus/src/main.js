@@ -123,7 +123,10 @@ function makePerson(x,z,shirt,skin,hair,phase=0,parent=interior) {
   }
   const bag=new THREE.Mesh(new THREE.BoxGeometry(.27,.38,.16),material('#8c7059'));
   bag.position.set(.22,-.02,.23); bag.rotation.z=-.12; torso.add(bag);
-  const person={group,phase,legs,arms,headGroup,torso,body,walk:false,seated:false,gesture:Math.sin(phase*2),baseX:x,baseZ:z};
+  const person={group,phase,legs,arms,headGroup,torso,body,walk:false,seated:false,gesture:Math.sin(phase*2),baseX:x,baseZ:z,
+    activity:['study','read','chat','idle'][Math.floor(Math.abs(phase*11)%4)],
+    target:new THREE.Vector3(x,0,z), nextMove:2+Math.abs(Math.sin(phase*4))*5,
+    home:new THREE.Vector3(x,0,z)};
   people.push(person);
   return person;
 }
@@ -399,21 +402,46 @@ function animate(now){
   } else if(userAvatar) userAvatar.walk=false;
   if(userAvatar){userAvatar.group.scale.y=THREE.MathUtils.lerp(userAvatar.group.scale.y,1,0.12);const near=(roomSpots[currentRoom]||[]).some(s=>Math.hypot(userAvatar.group.position.x-s[0],userAvatar.group.position.z-s[1])<2.7);interactionHint.textContent=seated?'E · Get up':'E · Sit / interact';interactionHint.style.opacity=seated||near?'1':'0';}
   people.forEach((p,i)=>{
+    // Background students move naturally between nearby points instead of standing frozen.
+    if(p!==userAvatar){
+      p.nextMove-=dt;
+      const pos=p.group.position;
+      if(p.nextMove<=0 && !p.walk){
+        p.target.set(
+          THREE.MathUtils.clamp(p.home.x+(Math.sin(p.phase*1.13+i)*4.2),-10,10),
+          0,
+          THREE.MathUtils.clamp(p.home.z+(Math.cos(p.phase*.87+i*2)*3.1),-7.5,7.5)
+        );
+        p.nextMove=3.5+Math.abs(Math.sin(p.phase+i))*5;
+        p.walk=true;
+      }
+      if(p.walk){
+        const dx=p.target.x-pos.x,dz=p.target.z-pos.z,dist=Math.hypot(dx,dz);
+        if(dist<.16){p.walk=false;p.activity=['study','read','chat','idle'][Math.floor(Math.abs(Math.sin(p.phase*3+i)*4))];}
+        else{
+          const step=Math.min(dist,1.05*dt);
+          pos.x+=dx/dist*step;pos.z+=dz/dist*step;
+          p.group.rotation.y=Math.atan2(dx,dz);
+        }
+      }
+    }
     p.phase+=dt*(p.walk?9:1.35);
     const breath=Math.sin(p.phase*1.7+i)*.012;
     p.torso.position.y=1.12+breath;
     p.headGroup.rotation.y=Math.sin(p.phase*.55+i*1.7)*.09;
-    p.headGroup.rotation.x=Math.sin(p.phase*.8+i)*.018;
+    p.headGroup.rotation.x=(p.activity==='read'?.13:0)+Math.sin(p.phase*.8+i)*.018;
     p.legs.forEach((leg,j)=>{
       const swing=p.walk?Math.sin(p.phase+j*Math.PI)*.62:0;
-      leg.hip.rotation.x=p.seated?(j===0?-.95:-.95):swing;
+      leg.hip.rotation.x=p.seated?-.95:swing;
       leg.knee.rotation.x=p.seated?1.12:(p.walk?Math.max(0,Math.sin(p.phase+j*Math.PI))*0.7:0);
     });
     p.arms.forEach((arm,j)=>{
       const wave=Math.sin(p.phase*1.25+i+j)*.035;
-      arm.shoulder.rotation.x=p.seated?-.72+(j*.08):p.walk?Math.sin(p.phase+j*Math.PI)*.38:wave;
-      arm.shoulder.rotation.z=arm.side*(p.seated?.12:.035);
-      arm.elbow.rotation.x=p.seated?-.65:Math.sin(p.phase*.8+i+j)*.08;
+      const typing=p.activity==='study'&&!p.walk;
+      const chatting=p.activity==='chat'&&!p.walk;
+      arm.shoulder.rotation.x=p.seated?-.72+(j*.08):p.walk?Math.sin(p.phase+j*Math.PI)*.38:typing?-.48:chatting?-.18+Math.sin(p.phase*2+j)*.22:wave;
+      arm.shoulder.rotation.z=arm.side*(chatting?Math.sin(p.phase*2+j)*.18:(p.seated?.12:.035));
+      arm.elbow.rotation.x=p.seated?-.65:typing?-.9:chatting?-.35:Math.sin(p.phase*.8+i+j)*.08;
     });
     p.body.rotation.x=p.seated?-.12:0;
   });
